@@ -1,232 +1,35 @@
-# Insignia Crypto Wallet - Frontend
+<img src=".github/banner.jpg" alt="Insignia Crypto: one transfer on its way from one wallet to another" width="100%">
 
-A modern, responsive cryptocurrency wallet frontend application built with React, TypeScript, and Tailwind CSS.
+# Insignia Crypto
 
-## Project Overview
+A small wallet in the browser. Top up, type a username and an amount, press Transfer, and the money moves to their account. The dashboard shows your balance and your transfers, the Transactions page filters them and exports a CSV, and Top Transacting Users ranks who sent the most, with a bar chart.
 
-This is the frontend application for the Insignia Crypto Wallet system, providing users with an intuitive interface to manage their crypto wallet, perform transactions, and view analytics.
+This is the React side of [insignia-crypto-backend](https://github.com/nerufuyo/insignia-crypto-backend). Balances are simulated and there is no blockchain.
 
-## Technology Stack
+## Starting it
 
-- **Framework**: React 18.3+
-- **Build Tool**: Vite 5.4+
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS 3+
-- **Routing**: React Router v6
-- **HTTP Client**: Axios
-- **Charts**: Recharts
-- **State Management**: Zustand + React Context API
-- **Form Handling**: React Hook Form
-- **Notifications**: React Hot Toast
+Backend first, on port 3001. Then:
 
-## Features
-
-- User authentication (login/register)
-- Dashboard with balance overview
-- Wallet top-up functionality
-- Transfer funds between users
-- Transaction history with filtering
-- Top users leaderboard
-- Data visualization with charts
-- CSV export functionality
-- Responsive design for all devices
-
-## Prerequisites
-
-- Node.js 18+ and npm
-- Backend API running (see [backend repository](https://github.com/nerufuyo/insignia-crypto-backend))
-
-## Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/nerufuyo/insignia-crypto-frontend.git
-cd insignia-crypto-frontend
-```
-
-2. Install dependencies:
-```bash
+```sh
 npm install
+cp .env.example .env    # VITE_API_BASE_URL, http://localhost:3001 by default
+npm run dev             # http://localhost:5173
 ```
 
-3. Configure environment variables:
-```bash
-cp .env.example .env
-```
+## Reading the numbers
 
-Edit `.env` and set your backend API URL:
-```env
-VITE_API_BASE_URL=http://localhost:3001
-```
+The backend returns your 10 largest transfers, without top-ups. The screens are built from that list:
 
-## Running the Application
+| Label | What it counts |
+|---|---|
+| Total Balance | Your current balance |
+| Total Transactions | The transfers in that list, 10 at most |
+| Total Top-ups | Money received from other users, within the list |
+| Total Transfers | Money you sent, within the list |
+| Top-up, on the Transactions page | A transfer you received |
 
-### Development Mode
+## Putting it online
 
-```bash
-npm run dev
-```
+`npm run build` writes `dist`. There is config for Vercel (`vercel.json`) and Cloudflare (`wrangler.jsonc`), with steps in [documentation/DEPLOYMENT_GUIDE.md](documentation/DEPLOYMENT_GUIDE.md). Point `VITE_API_BASE_URL` at your own backend first, because the address in `.env.production` is offline.
 
-The application will be available at `http://localhost:3000`
-
-### Production Build
-
-```bash
-npm run build
-npm run preview
-```
-
-## Project Structure
-
-```
-src/
-├── components/
-│   ├── common/           # Reusable UI components
-│   │   ├── Button.tsx
-│   │   ├── Card.tsx
-│   │   ├── Input.tsx
-│   │   ├── Modal.tsx
-│   │   └── Loading.tsx
-│   ├── dashboard/        # Dashboard-specific components
-│   │   ├── TopupModal.tsx
-│   │   ├── TransferModal.tsx
-│   │   ├── RecentTransactions.tsx
-│   │   └── StatsCards.tsx
-│   └── layout/           # Layout components
-│       ├── Header.tsx
-│       ├── MainLayout.tsx
-│       └── ProtectedRoute.tsx
-├── contexts/             # React Context providers
-│   └── AuthContext.tsx
-├── pages/                # Page components
-│   ├── LoginPage.tsx
-│   ├── DashboardPage.tsx
-│   ├── TransactionsPage.tsx
-│   └── TopUsersPage.tsx
-├── services/             # API service layer
-│   ├── api.ts
-│   ├── auth.service.ts
-│   ├── balance.service.ts
-│   ├── transfer.service.ts
-│   └── transaction.service.ts
-├── types/                # TypeScript type definitions
-│   └── index.ts
-├── utils/                # Utility functions
-│   ├── format.ts
-│   └── export.ts
-├── App.tsx               # Main application component
-└── main.tsx              # Application entry point
-```
-
-## Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-
-## API Integration
-
-The frontend communicates with the backend API for:
-
-- **POST /register** - User registration/login
-- **GET /balance** - Get user balance
-- **POST /balance/topup** - Top up wallet balance
-- **POST /transfer** - Transfer funds to another user
-- **GET /transactions/user/top** - Get user's top transactions
-- **GET /transactions/top-users** - Get top transacting users
-
-All authenticated requests include the token in the `Authorization` header.
-
-## Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| VITE_API_BASE_URL | Backend API base URL | http://localhost:3001 |
-
-## Architecture
-
-The application follows clean architecture principles:
-
-- **Separation of Concerns**: Components, services, and utilities are separated
-- **Type Safety**: Full TypeScript implementation with strict mode
-- **Reusability**: Common components and utilities
-- **State Management**: Context API for auth, local state for components
-- **Error Handling**: Centralized error handling with user feedback
-
-## Development Guidelines
-
-### Code Style
-
-- Follow the existing code structure
-- Use TypeScript for type safety
-- Keep components focused and reusable
-- Use Tailwind CSS utility classes
-
-### Commit Messages
-
-Follow conventional commit format:
-
-```
-feat: add user profile page
-fix: resolve balance display issue
-docs: update README installation steps
-style: format code with prettier
-refactor: simplify auth context
-test: add login page tests
-```
-
-## Deployment
-
-### Vercel (Recommended)
-
-1. Connect your GitHub repository to Vercel
-2. Configure environment variables
-3. Deploy with automatic builds on push
-
-### Netlify
-
-1. Build the project: `npm run build`
-2. Deploy the `dist` folder
-3. Configure environment variables in Netlify dashboard
-
-### Manual Deployment
-
-1. Build: `npm run build`
-2. Deploy the `dist` folder to any static hosting service
-
-## Troubleshooting
-
-### API Connection Issues
-
-- Ensure backend is running
-- Check VITE_API_BASE_URL in .env
-- Verify CORS is enabled on backend
-
-### Build Errors
-
-- Clear node_modules: `rm -rf node_modules && npm install`
-- Clear cache: `rm -rf dist`
-- Check Node.js version: `node --version`
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit changes: `git commit -m 'feat: add your feature'`
-4. Push to branch: `git push origin feature/your-feature`
-5. Submit a pull request
-
-## License
-
-This project is part of the Insignia Crypto Wallet system.
-
-## Contact
-
-**Company**: Insignia  
-**Address**: Kedoya Center D1, Jl. Raya Perjuangan 1, Kebon Jeruk, Jakarta Barat 11530  
-**Website**: www.insignia.co.id
-
-## Related Repositories
-
-- Backend API: https://github.com/nerufuyo/insignia-crypto-backend
+React 19, TypeScript, Vite, Tailwind CSS 4 and Recharts.
